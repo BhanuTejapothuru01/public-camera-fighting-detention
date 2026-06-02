@@ -1,0 +1,2 @@
+"""Fight detection package."""
+

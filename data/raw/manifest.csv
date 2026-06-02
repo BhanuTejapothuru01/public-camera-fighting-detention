@@ -1,0 +1,26 @@
+# path,label
+# 1 = fight, 0 = non_fight
+data/raw/fight_airtlab_1.mp4,1
+data/raw/fight_airtlab_10.mp4,1
+data/raw/fight_airtlab_11.mp4,1
+data/raw/fight_airtlab_12.mp4,1
+data/raw/fight_airtlab_2.mp4,1
+data/raw/fight_airtlab_3.mp4,1
+data/raw/fight_airtlab_4.mp4,1
+data/raw/fight_airtlab_5.mp4,1
+data/raw/fight_airtlab_6.mp4,1
+data/raw/fight_airtlab_7.mp4,1
+data/raw/fight_airtlab_8.mp4,1
+data/raw/fight_airtlab_9.mp4,1
+data/raw/nonfight_airtlab_1.mp4,0
+data/raw/nonfight_airtlab_10.mp4,0
+data/raw/nonfight_airtlab_11.mp4,0
+data/raw/nonfight_airtlab_12.mp4,0
+data/raw/nonfight_airtlab_2.mp4,0
+data/raw/nonfight_airtlab_3.mp4,0
+data/raw/nonfight_airtlab_4.mp4,0
+data/raw/nonfight_airtlab_5.mp4,0
+data/raw/nonfight_airtlab_6.mp4,0
+data/raw/nonfight_airtlab_7.mp4,0
+data/raw/nonfight_airtlab_8.mp4,0
+data/raw/nonfight_airtlab_9.mp4,0

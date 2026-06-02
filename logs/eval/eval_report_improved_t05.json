@@ -1,0 +1,240 @@
+{
+  "config": {
+    "threshold": 0.5,
+    "smooth_window": 5,
+    "smooth_trigger_count": 3,
+    "sequence_length": 30,
+    "top_k_pairs": 3,
+    "max_det": 20,
+    "conf": 0.35
+  },
+  "metrics": {
+    "tp": 12,
+    "tn": 1,
+    "fp": 11,
+    "fn": 0,
+    "precision": 0.5217391304347826,
+    "recall": 1.0,
+    "f1": 0.6857142857142856,
+    "accuracy": 0.5416666666666666
+  },
+  "false_alerts_per_hour": 348.08086727219455,
+  "video_results": [
+    {
+      "video_path": "data/raw/fight_airtlab_1.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.6545035243034363,
+      "frame_predictions": 116,
+      "alert_frames": 105,
+      "duration_sec": 4.833333333333333
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_10.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5140196681022644,
+      "frame_predictions": 157,
+      "alert_frames": 123,
+      "duration_sec": 6.2
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_11.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.6390224099159241,
+      "frame_predictions": 103,
+      "alert_frames": 68,
+      "duration_sec": 4.4
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_12.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5089023113250732,
+      "frame_predictions": 139,
+      "alert_frames": 106,
+      "duration_sec": 5.6
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_2.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.6641414761543274,
+      "frame_predictions": 129,
+      "alert_frames": 125,
+      "duration_sec": 5.266666666666667
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_3.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5216847062110901,
+      "frame_predictions": 120,
+      "alert_frames": 85,
+      "duration_sec": 4.966666666666667
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_4.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5086113810539246,
+      "frame_predictions": 73,
+      "alert_frames": 38,
+      "duration_sec": 3.4
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_5.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5199206471443176,
+      "frame_predictions": 96,
+      "alert_frames": 76,
+      "duration_sec": 4.166666666666667
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_6.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5228854417800903,
+      "frame_predictions": 115,
+      "alert_frames": 87,
+      "duration_sec": 4.8
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_7.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.6594932079315186,
+      "frame_predictions": 109,
+      "alert_frames": 95,
+      "duration_sec": 4.6
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_8.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5120545029640198,
+      "frame_predictions": 174,
+      "alert_frames": 94,
+      "duration_sec": 6.766666666666667
+    },
+    {
+      "video_path": "data/raw/fight_airtlab_9.mp4",
+      "label": 1,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5252676606178284,
+      "frame_predictions": 131,
+      "alert_frames": 117,
+      "duration_sec": 5.333333333333333
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_1.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.659360945224762,
+      "frame_predictions": 129,
+      "alert_frames": 81,
+      "duration_sec": 5.266666666666667
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_10.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5255740284919739,
+      "frame_predictions": 130,
+      "alert_frames": 126,
+      "duration_sec": 5.3
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_11.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5318642258644104,
+      "frame_predictions": 130,
+      "alert_frames": 60,
+      "duration_sec": 5.3
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_12.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5104194283485413,
+      "frame_predictions": 99,
+      "alert_frames": 13,
+      "duration_sec": 4.266666666666667
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_2.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5119256377220154,
+      "frame_predictions": 109,
+      "alert_frames": 40,
+      "duration_sec": 4.6
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_3.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5205323100090027,
+      "frame_predictions": 102,
+      "alert_frames": 98,
+      "duration_sec": 4.366666666666666
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_4.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5107784867286682,
+      "frame_predictions": 78,
+      "alert_frames": 71,
+      "duration_sec": 3.566666666666667
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_5.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5177196264266968,
+      "frame_predictions": 125,
+      "alert_frames": 50,
+      "duration_sec": 5.133333333333334
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_6.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.6143778562545776,
+      "frame_predictions": 80,
+      "alert_frames": 54,
+      "duration_sec": 3.6333333333333333
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_7.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.5003722906112671,
+      "frame_predictions": 82,
+      "alert_frames": 5,
+      "duration_sec": 3.7
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_8.mp4",
+      "label": 0,
+      "predicted_label": 0,
+      "max_fight_conf": 0.5006701350212097,
+      "frame_predictions": 98,
+      "alert_frames": 0,
+      "duration_sec": 4.233333333333333
+    },
+    {
+      "video_path": "data/raw/nonfight_airtlab_9.mp4",
+      "label": 0,
+      "predicted_label": 1,
+      "max_fight_conf": 0.515564501285553,
+      "frame_predictions": 93,
+      "alert_frames": 62,
+      "duration_sec": 4.066666666666666
+    }
+  ]
+}

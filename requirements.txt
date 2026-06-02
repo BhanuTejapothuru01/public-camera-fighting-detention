@@ -1,0 +1,7 @@
+numpy
+opencv-python
+torch
+scikit-learn
+tqdm
+ultralytics
+requests
