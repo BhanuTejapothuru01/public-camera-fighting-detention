@@ -13,7 +13,12 @@ import requests
 import torch
 from ultralytics import YOLO
 
-from src.fight_detection.interaction_features import InteractionFeatureExtractor, interaction_feature_dim
+from src.fight_detection.interaction_features import (
+    InteractionFeatureExtractor,
+    frame_activity_scores,
+    interaction_feature_dim,
+    is_active_interaction,
+)
 from src.fight_detection.model import PoseSequenceLSTM
 
 # COCO-style skeleton edges for pose keypoints used by YOLO pose models.
@@ -96,16 +101,27 @@ def predict_sequence(
     seq: deque,
     device: torch.device,
     sequence_length: int,
-) -> tuple[str, float]:
-    labels = ["non_fight", "fight"]
+    threshold: float,
+) -> tuple[str, float, float]:
     if len(seq) < sequence_length:
-        return "collecting...", 0.0
+        return "collecting...", 0.0, 0.0
 
     x = torch.stack(list(seq), dim=0).unsqueeze(0).to(device)
     with torch.no_grad():
         probs = torch.softmax(model(x), dim=1)[0]
-    idx = int(torch.argmax(probs).item())
-    return labels[idx], float(probs[idx].item())
+    fight_prob = float(probs[1].item())
+    non_fight_prob = float(probs[0].item())
+    margin = fight_prob - non_fight_prob
+    if fight_prob >= threshold and margin >= 0.0:
+        return "fight", fight_prob, margin
+    return "non_fight", non_fight_prob, margin
+
+
+def count_tracked_people(result) -> int:
+    boxes = result.boxes
+    if boxes is None or boxes.xyxy is None:
+        return 0
+    return len(boxes.xyxy)
 
 
 @dataclass
@@ -122,11 +138,36 @@ def should_raise_alert(
     pred_label: str,
     conf: float,
     threshold: float,
+    margin: float,
+    people_count: int,
+    motion_score: float,
+    iou_score: float,
+    approach_score: float,
     decision_buffer: deque,
     smooth_window: int,
     smooth_trigger_count: int,
+    min_people: int,
+    min_motion: float,
+    min_iou: float,
+    min_approach: float,
+    min_margin: float,
 ) -> bool:
-    is_fight = pred_label == "fight" and conf >= threshold
+    active = is_active_interaction(
+        people_count=people_count,
+        motion_score=motion_score,
+        iou_score=iou_score,
+        approach_score=approach_score,
+        min_people=min_people,
+        min_motion=min_motion,
+        min_iou=min_iou,
+        min_approach=min_approach,
+    )
+    is_fight = (
+        pred_label == "fight"
+        and conf >= threshold
+        and margin >= min_margin
+        and active
+    )
     decision_buffer.append(1 if is_fight else 0)
     return len(decision_buffer) == smooth_window and sum(decision_buffer) >= smooth_trigger_count
 
@@ -393,15 +434,31 @@ def main(args: argparse.Namespace) -> None:
             frame, detector, extractor, args.conf, args.top_k_pairs, args.max_det
         )
         seq.append(feat)
-        pred_label, conf = predict_sequence(model, seq, device, args.sequence_length)
+        people_count = count_tracked_people(result)
+        motion_score, iou_score, approach_score = frame_activity_scores(
+            feat.numpy(), top_k_pairs=args.top_k_pairs
+        )
+        pred_label, conf, margin = predict_sequence(
+            model, seq, device, args.sequence_length, args.threshold
+        )
 
         is_alert = should_raise_alert(
             pred_label=pred_label,
             conf=conf,
             threshold=args.threshold,
+            margin=margin,
+            people_count=people_count,
+            motion_score=motion_score,
+            iou_score=iou_score,
+            approach_score=approach_score,
             decision_buffer=state.decision_buffer,
             smooth_window=args.smooth_window,
             smooth_trigger_count=args.smooth_trigger_count,
+            min_people=args.min_people,
+            min_motion=args.min_motion,
+            min_iou=args.min_iou,
+            min_approach=args.min_approach,
+            min_margin=args.min_margin,
         )
         if is_alert and not state.was_alert:
             trigger_fight_alert(conf, args)
@@ -431,6 +488,16 @@ def main(args: argparse.Namespace) -> None:
             2,
             cv2.LINE_AA,
         )
+        cv2.putText(
+            display_frame,
+            f"people={people_count} motion={motion_score:.3f} margin={margin:.2f}",
+            (20, 130),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.65,
+            (255, 255, 255),
+            2,
+            cv2.LINE_AA,
+        )
         cv2.imshow("Fight Detection — Fighting vs Non-Fighting", display_frame)
         if cv2.waitKey(1) & 0xFF == ord("q"):
             break
@@ -446,11 +513,31 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--source", default="0")
     parser.add_argument("--sequence-length", type=int, default=30)
     parser.add_argument("--conf", type=float, default=0.35)
-    parser.add_argument("--threshold", type=float, default=0.7)
+    parser.add_argument("--threshold", type=float, default=0.75)
     parser.add_argument("--max-det", type=int, default=20, help="Maximum people to track each frame")
     parser.add_argument("--top-k-pairs", type=int, default=3)
-    parser.add_argument("--smooth-window", type=int, default=7)
-    parser.add_argument("--smooth-trigger-count", type=int, default=5)
+    parser.add_argument("--smooth-window", type=int, default=9)
+    parser.add_argument("--smooth-trigger-count", type=int, default=7)
+    parser.add_argument(
+        "--min-people",
+        type=int,
+        default=2,
+        help="Require at least this many tracked people before fight alert",
+    )
+    parser.add_argument(
+        "--min-motion",
+        type=float,
+        default=0.012,
+        help="Minimum body motion (speed_sum) to allow fight alert",
+    )
+    parser.add_argument("--min-iou", type=float, default=0.08, help="Min box overlap for close interaction")
+    parser.add_argument("--min-approach", type=float, default=0.006, help="Min approach speed between people")
+    parser.add_argument(
+        "--min-margin",
+        type=float,
+        default=0.12,
+        help="fight_prob - non_fight_prob must be at least this",
+    )
     parser.add_argument("--pre-event-frames", type=int, default=60)
     parser.add_argument("--post-event-frames", type=int, default=90)
     parser.add_argument("--cooldown-seconds", type=int, default=20)

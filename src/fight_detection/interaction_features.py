@@ -169,6 +169,44 @@ def interaction_feature_dim(top_k_pairs: int) -> int:
     return PAIR_FEATURE_DIM * max(1, top_k_pairs)
 
 
+def frame_activity_scores(feat: np.ndarray, top_k_pairs: int = 3) -> tuple[float, float, float]:
+    """
+    Summarize motion / closeness from a frame feature vector.
+    Returns (max_speed_sum, max_iou, max_approach_speed).
+    """
+    dim = PAIR_FEATURE_DIM
+    max_speed = 0.0
+    max_iou = 0.0
+    max_approach = 0.0
+    for i in range(max(1, top_k_pairs)):
+        start = i * dim
+        block = feat[start : start + dim]
+        if block.size < dim or float(np.sum(np.abs(block))) < 1e-8:
+            continue
+        max_speed = max(max_speed, float(block[10]))
+        max_iou = max(max_iou, float(block[1]))
+        max_approach = max(max_approach, float(block[9]))
+    return max_speed, max_iou, max_approach
+
+
+def is_active_interaction(
+    people_count: int,
+    motion_score: float,
+    iou_score: float,
+    approach_score: float,
+    min_people: int,
+    min_motion: float,
+    min_iou: float,
+    min_approach: float,
+) -> bool:
+    """Suppress alerts when scene is static or only one person is visible."""
+    if people_count < min_people:
+        return False
+    if motion_score < min_motion:
+        return False
+    return iou_score >= min_iou or approach_score >= min_approach or motion_score >= (min_motion * 2.0)
+
+
 def rolling_sequences(frame_features: List[np.ndarray], sequence_length: int, stride: int) -> np.ndarray:
     if len(frame_features) < sequence_length:
         return np.empty((0, sequence_length, len(frame_features[0]) if frame_features else 0), dtype=np.float32)
