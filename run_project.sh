@@ -9,4 +9,5 @@ PYTHONPATH=. .venv/bin/python scripts/infer_interaction.py \
   --source 0 \
   --threshold 0.60 \
   --smooth-window 5 \
-  --smooth-trigger-count 4
+  --smooth-trigger-count 4 \
+  --fight-gestures-dir data/processed/gestures/fighting_gestures/live_alerts

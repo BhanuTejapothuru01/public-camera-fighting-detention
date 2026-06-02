@@ -1,6 +1,9 @@
 import argparse
+import shutil
+import subprocess
+import sys
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from time import time
 
@@ -112,6 +115,7 @@ class EventState:
     recording_frames: list
     recording_left: int
     last_event_time: float
+    was_alert: bool = field(default=False)
 
 
 def should_raise_alert(
@@ -186,7 +190,78 @@ def update_event_recording(
     if clip_path:
         send_webhook(args.webhook_url, clip_path, conf)
         print(f"Saved event clip: {clip_path}")
+        if args.fight_gestures_dir:
+            dest_dir = Path(args.fight_gestures_dir)
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            dest_path = dest_dir / Path(clip_path).name
+            shutil.copy2(clip_path, dest_path)
+            print(f"Copied fighting gesture clip: {dest_path}")
     state.recording_frames = []
+
+
+def trigger_fight_alert(conf: float, args: argparse.Namespace) -> None:
+    print("\n" + "=" * 44)
+    print("  FIGHT DETECTED — ALERT")
+    print(f"  confidence: {conf:.2f}")
+    print("=" * 44 + "\n", flush=True)
+    if args.alert_sound:
+        sys.stdout.write("\a")
+        sys.stdout.flush()
+        if args.alert_sound_path:
+            sound = Path(args.alert_sound_path)
+            if sound.exists():
+                subprocess.Popen(
+                    ["afplay", str(sound)],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+
+
+def draw_fight_alert_overlay(frame, is_alert: bool, pred_label: str, conf: float):
+    canvas = frame
+    h, w = canvas.shape[:2]
+    if is_alert:
+        cv2.rectangle(canvas, (0, 0), (w - 1, h - 1), (0, 0, 255), 14)
+        banner = canvas.copy()
+        cv2.rectangle(banner, (0, 0), (w, 90), (0, 0, 180), -1)
+        cv2.addWeighted(banner, 0.65, canvas, 0.35, 0, canvas)
+        cv2.putText(
+            canvas,
+            "!!! FIGHTING GESTURE — ALERT !!!",
+            (16, 58),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            1.0,
+            (255, 255, 255),
+            3,
+            cv2.LINE_AA,
+        )
+        gesture_text = "Gesture type: FIGHTING"
+        gesture_color = (0, 0, 255)
+    else:
+        gesture_text = "Gesture type: NON-FIGHTING" if pred_label != "fight" else "Gesture type: possible fight"
+        gesture_color = (0, 255, 0) if pred_label != "fight" else (0, 165, 255)
+
+    cv2.putText(
+        canvas,
+        gesture_text,
+        (20, h - 24),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.8,
+        gesture_color,
+        2,
+        cv2.LINE_AA,
+    )
+    cv2.putText(
+        canvas,
+        f"score={conf:.2f}",
+        (20, h - 54),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.7,
+        (255, 255, 255),
+        2,
+        cv2.LINE_AA,
+    )
+    return canvas
 
 
 def _is_valid_point(x: float, y: float) -> bool:
@@ -328,6 +403,10 @@ def main(args: argparse.Namespace) -> None:
             smooth_window=args.smooth_window,
             smooth_trigger_count=args.smooth_trigger_count,
         )
+        if is_alert and not state.was_alert:
+            trigger_fight_alert(conf, args)
+        state.was_alert = is_alert
+
         update_event_recording(args, state, frame, conf, is_alert, cap)
 
         display_frame = (
@@ -338,8 +417,9 @@ def main(args: argparse.Namespace) -> None:
                 conf,
             )
             if not args.no_draw_pose
-            else frame
+            else frame.copy()
         )
+        display_frame = draw_fight_alert_overlay(display_frame, is_alert, pred_label, conf)
         color = (0, 0, 255) if is_alert else (0, 255, 0)
         cv2.putText(
             display_frame,
@@ -351,7 +431,7 @@ def main(args: argparse.Namespace) -> None:
             2,
             cv2.LINE_AA,
         )
-        cv2.imshow("Interaction Fight Detection", display_frame)
+        cv2.imshow("Fight Detection — Fighting vs Non-Fighting", display_frame)
         if cv2.waitKey(1) & 0xFF == ord("q"):
             break
 
@@ -375,7 +455,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--post-event-frames", type=int, default=90)
     parser.add_argument("--cooldown-seconds", type=int, default=20)
     parser.add_argument("--events-dir", default="logs/events")
+    parser.add_argument(
+        "--fight-gestures-dir",
+        default="data/processed/gestures/fighting_gestures/live_alerts",
+        help="Copy fight alert clips here (fighting gesture library)",
+    )
     parser.add_argument("--webhook-url", default="")
+    parser.add_argument(
+        "--no-alert-sound",
+        action="store_true",
+        help="Disable alert beep when fight is detected",
+    )
+    parser.add_argument(
+        "--alert-sound-path",
+        default="",
+        help="Optional .aiff/.wav path for macOS afplay (empty = terminal beep only)",
+    )
     parser.add_argument(
         "--no-draw-pose",
         action="store_true",
@@ -385,5 +480,7 @@ def parse_args() -> argparse.Namespace:
 
 
 if __name__ == "__main__":
-    main(parse_args())
+    cli_args = parse_args()
+    cli_args.alert_sound = not cli_args.no_alert_sound
+    main(cli_args)
 
